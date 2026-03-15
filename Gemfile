@@ -64,7 +64,7 @@ gem "rqrcode", "~> 2.0"
 gem "razorpay", "~> 3.0"
 
 # Environment variables
-gem "dotenv-rails", "~> 2.8", groups: [:development, :test]
+gem "dotenv-rails", "~> 3.2", groups: [:development, :test]
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
