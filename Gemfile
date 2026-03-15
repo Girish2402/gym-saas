@@ -41,7 +41,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "bootsnap", require: false
 
 # Sidekiq for background jobs
-gem "sidekiq", "~> 7.0"
+gem "sidekiq", "~> 8.1"
 
 # Redis for caching and Sidekiq
 gem "redis", "~> 5.0"
