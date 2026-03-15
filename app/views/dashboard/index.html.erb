@@ -1,0 +1,133 @@
+<div class="fade-in-up">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-primary" style="font-size: 2.75rem;">Dashboard</h1>
+      <p class="text-secondary text-sm">Welcome back! Here's what's happening today.</p>
+    </div>
+    <div class="flex gap-4">
+      <%= link_to new_member_path, class: "btn btn-primary" do %>
+        <span>+</span>
+        <span>Add Member</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <div class="stat-card count-up">
+      <div class="stat-value"><%= @stats[:total_members] %></div>
+      <div class="stat-label">Total Members</div>
+      <div class="text-secondary text-xs mt-2 font-semibold">
+        <%= @stats[:active_members] %> active members
+      </div>
+    </div>
+
+    <div class="stat-card success count-up" style="animation-delay: 0.1s;">
+      <div class="stat-value" style="background: var(--gradient-success); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <%= @stats[:new_this_month] %>
+      </div>
+      <div class="stat-label">New This Month</div>
+      <div class="text-success text-xs mt-2 font-semibold">
+        ₹<%= number_with_delimiter(@stats[:new_this_month] * 50) %> SaaS Fee
+      </div>
+    </div>
+
+    <div class="stat-card warning count-up" style="animation-delay: 0.2s;">
+      <div class="stat-value" style="background: var(--gradient-warning); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        ₹<%= number_with_delimiter(@stats[:total_revenue]) %>
+      </div>
+      <div class="stat-label">Gym Total Revenue</div>
+      <div class="text-secondary text-xs mt-2 font-semibold">
+        All time earnings
+      </div>
+    </div>
+
+    <div class="stat-card count-up" style="animation-delay: 0.3s;">
+      <div class="stat-value"><%= @stats[:attendance_today] %></div>
+      <div class="stat-label">Check-ins Today</div>
+      <div class="text-secondary text-xs mt-2 font-semibold">
+        <%= @stats[:classes_today] %> classes scheduled
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--spacing-lg); margin-top: var(--spacing-2xl);">
+    <!-- Recent Members -->
+    <div class="glass-card p-6">
+      <h3 class="mb-6 font-bold">Recent Members</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Member ID</th>
+              <th>Status</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_members.each do |member| %>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                      <%= member.first_name[0] %>
+                    </div>
+                    <div>
+                      <div style="font-weight: 600;"><%= member.full_name %></div>
+                      <div style="font-size: 0.875rem; color: var(--text-secondary);"><%= member.email %></div>
+                    </div>
+                  </div>
+                </td>
+                <td><%= member.member_id %></td>
+                <td>
+                  <span class="badge badge-<%= member.active? ? 'success' : 'danger' %>">
+                    <%= member.status %>
+                  </span>
+                </td>
+                <td style="color: var(--text-secondary);">
+                  <%= member.join_date.strftime('%b %d, %Y') %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= link_to members_path, class: "btn btn-glass mt-4", style: "width: 100%;" do %>
+        View All Members →
+      <% end %>
+    </div>
+
+    <!-- Upcoming Classes -->
+    <div class="glass-card p-4">
+      <h3 style="margin-bottom: var(--spacing-lg);">Upcoming Classes</h3>
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+        <% @upcoming_classes.each do |class_session| %>
+          <div style="padding: var(--spacing-md); background: var(--bg-glass); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 0.25rem;"><%= class_session.name %></div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                  <%= class_session.trainer&.full_name || 'No trainer' %>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.875rem; color: var(--accent-primary); font-weight: 600;">
+                  <%= class_session.start_time.strftime('%I:%M %p') %>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                  <%= class_session.available_slots %> slots left
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <%= link_to class_sessions_path, class: "btn btn-glass mt-4", style: "width: 100%;" do %>
+        View Schedule →
+      <% end %>
+    </div>
+  </div>
+</div>

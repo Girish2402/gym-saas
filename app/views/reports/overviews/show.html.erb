@@ -1,0 +1,110 @@
+<div class="fade-in-up">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <div>
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Reports & Analytics</h1>
+      <p style="color: var(--text-secondary);">Business performance overview.</p>
+    </div>
+    
+    <form action="<%= reports_overview_path %>" method="get" style="display: flex; gap: var(--spacing-sm); align-items: center;">
+      <input type="date" name="start_date" value="<%= @start_date %>" class="form-control" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 0.5rem; border-radius: var(--radius-sm);">
+      <span style="color: var(--text-secondary);">to</span>
+      <input type="date" name="end_date" value="<%= @end_date %>" class="form-control" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 0.5rem; border-radius: var(--radius-sm);">
+      <button type="submit" class="btn btn-glass">Filter</button>
+    </form>
+  </div>
+
+  <!-- Key Metrics -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">Total Revenue</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-top: 5px;">
+        <%= number_to_currency(@revenue_total, unit: "₹") %>
+      </div>
+    </div>
+    
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">New Members</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-top: 5px;">
+        <%= @new_members_count %>
+      </div>
+    </div>
+    
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">Total Visits</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: var(--warning); margin-top: 5px;">
+        <%= @attendance_count %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="glass-card p-6">
+      <h3 style="font-size: 1.25rem; margin-bottom: var(--spacing-lg);">Member Growth</h3>
+      <canvas id="memberGrowthChart" style="width: 100%; height: 300px;"></canvas>
+    </div>
+    
+    <div class="glass-card p-6">
+      <h3 style="font-size: 1.25rem; margin-bottom: var(--spacing-lg);">Attendance Trends</h3>
+      <canvas id="attendanceChart" style="width: 100%; height: 300px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  document.addEventListener("turbo:load", function() {
+    // Member Growth Chart
+    const ctxGrowth = document.getElementById('memberGrowthChart').getContext('2d');
+    new Chart(ctxGrowth, {
+      type: 'line',
+      data: {
+        labels: <%= @member_growth_chart_data.keys.map { |d| d.strftime("%b %d") }.to_json.html_safe %>,
+        datasets: [{
+          label: 'New Members',
+          data: <%= @member_growth_chart_data.values.to_json %>,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // Attendance Chart
+    const ctxAttendance = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctxAttendance, {
+      type: 'bar',
+      data: {
+        labels: <%= @attendance_chart_data.keys.map { |d| d.strftime("%b %d") }.to_json.html_safe %>,
+        datasets: [{
+          label: 'Visits',
+          data: <%= @attendance_chart_data.values.to_json %>,
+          backgroundColor: '#f59e0b',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  });
+</script>

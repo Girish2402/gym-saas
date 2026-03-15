@@ -1,0 +1,119 @@
+<div class="fade-in-up">
+  <%= link_to class_sessions_path, class: "btn btn-glass mb-6", style: "display: inline-flex;" do %>
+    <span>←</span>
+    <span>Back to Schedule</span>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Class Details -->
+    <div class="col-span-1 lg:col-span-2 space-y-6">
+      <div class="glass-card p-6">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+          <div>
+            <h1 style="font-size: 2rem; margin-bottom: 0.5rem;"><%= @class_session.name %></h1>
+            <div style="display: flex; gap: var(--spacing-md); color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+              <span>📅 <%= @class_session.start_time.strftime("%A, %B %d") %></span>
+              <span>⏰ <%= @class_session.start_time.strftime("%I:%M %p") %> - <%= @class_session.end_time.strftime("%I:%M %p") %></span>
+            </div>
+            <% if @class_session.trainer %>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--spacing-md);">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+                  <%= @class_session.trainer.first_name[0] %>
+                </div>
+                <span>Instructor: <strong><%= @class_session.trainer.full_name %></strong></span>
+              </div>
+            <% end %>
+          </div>
+          
+          <div style="text-align: right;">
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary);">
+              <%= @class_session.bookings.count %>
+              <span style="font-size: 1rem; color: var(--text-secondary); font-weight: 400;">/ <%= @class_session.capacity %></span>
+            </div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Booked</div>
+          </div>
+        </div>
+
+        <% if @class_session.description.present? %>
+          <div style="background: var(--bg-secondary); padding: var(--spacing-md); border-radius: var(--radius-md); margin-top: var(--spacing-md);">
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">About this class</h3>
+            <p style="color: var(--text-secondary);"><%= @class_session.description %></p>
+          </div>
+        <% end %>
+
+        <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+          <%= link_to edit_class_session_path(@class_session), class: "btn btn-primary" do %>
+            Edit Details
+          <% end %>
+          
+          <%= button_to class_session_path(@class_session), method: :delete, class: "btn btn-glass", style: "border-color: var(--danger); color: var(--danger);", form: { style: "display: inline-block;" }, onclick: "return confirm('Are you sure you want to cancel this class?')" do %>
+            Cancel Class
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Attendee List -->
+      <div class="glass-card p-6">
+        <h3 style="font-size: 1.25rem; margin-bottom: var(--spacing-lg);">Attendees</h3>
+        
+        <% if @bookings.any? %>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding: var(--spacing-sm); color: var(--text-secondary);">Member</th>
+                  <th style="text-align: left; padding: var(--spacing-sm); color: var(--text-secondary);">Membership</th>
+                  <th style="text-align: left; padding: var(--spacing-sm); color: var(--text-secondary);">Status</th>
+                  <th style="text-align: right; padding: var(--spacing-sm); color: var(--text-secondary);">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @bookings.each do |booking| %>
+                  <tr>
+                    <td style="padding: var(--spacing-sm); border-bottom: 1px solid var(--border-subtle);">
+                      <%= link_to booking.member.full_name, member_path(booking.member), style: "color: var(--text-primary); font-weight: 500;" %>
+                    </td>
+                    <td style="padding: var(--spacing-sm); border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary);">
+                      <%= booking.member.active_subscription&.membership&.name || 'N/A' %>
+                    </td>
+                    <td style="padding: var(--spacing-sm); border-bottom: 1px solid var(--border-subtle);">
+                      <span class="badge badge-success">Confirmed</span>
+                    </td>
+                    <td style="padding: var(--spacing-sm); border-bottom: 1px solid var(--border-subtle); text-align: right;">
+                      <%= button_to "Remove", class_session_booking_path(@class_session, booking), method: :delete, class: "btn btn-sm btn-glass", style: "color: var(--danger); border-color: transparent;", form: { style: "display: inline-block;" }, onclick: "return confirm('Remove this booking?')" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div style="text-align: center; padding: var(--spacing-xl); color: var(--text-secondary);">
+            <p>No members booked yet.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Quick Actions Side Panel -->
+    <div class="col-span-1 space-y-6">
+      <div class="glass-card p-6">
+        <h3 style="font-size: 1.25rem; margin-bottom: var(--spacing-lg);">Quick Actions</h3>
+        
+        <%= form_with url: class_session_bookings_path(@class_session), local: true do |f| %>
+          <div class="form-group mb-4">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Add Member to Class</label>
+            <%= select_tag :member_id, options_from_collection_for_select(@current_organization.members.active.order(:first_name), :id, :full_name), class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" %>
+          </div>
+          <%= f.submit "Book Member", class: "btn btn-primary w-full" %>
+        <% end %>
+        
+        <div style="border-top: 1px solid var(--border-subtle); margin: var(--spacing-lg) 0;"></div>
+        
+        <%= link_to attendance_list_class_session_path(@class_session, print: true), target: "_blank", class: "btn btn-glass w-full text-center block mb-2" do %>
+          🖨️ Print Attendance Sheet
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

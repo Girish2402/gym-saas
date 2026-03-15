@@ -1,0 +1,58 @@
+<div class="fade-in-up">
+  <div class="mb-4">
+    <%= link_to member_path(@member), class: "text-secondary", style: "text-decoration: none; font-size: 0.875rem;" do %>
+      ← Back to <%= @member.full_name %>
+    <% end %>
+    <h1 class="display-sm mt-2">Renew Membership</h1>
+    <p class="text-secondary">Extend or change the plan for this member</p>
+  </div>
+
+  <div class="glass-card p-6" style="max-width: 600px;">
+    <%= form_with(model: [@member, @subscription], local: true) do |f| %>
+      <% if @subscription.errors.any? %>
+        <div class="alert alert-danger mb-6">
+          <ul class="mb-0">
+            <% @subscription.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-6">
+        <label class="form-label">Member</label>
+        <div class="text-primary" style="font-weight: 600;"><%= @member.full_name %></div>
+      </div>
+
+      <% if @active_subscription %>
+        <div class="mb-6" style="padding: 1rem; background: rgba(59, 130, 246, 0.1); border: 1px solid var(--info); border-radius: var(--radius-sm);">
+          <div class="text-secondary" style="font-size: 0.875rem;">Current Active Plan</div>
+          <div style="font-weight: 600;"><%= @active_subscription.membership.name %></div>
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Expires on: <%= @active_subscription.end_date.strftime('%b %d, %Y') %></div>
+        </div>
+      <% end %>
+
+      <div class="mb-6">
+        <%= f.label :membership_id, "Select New Plan", class: "form-label" %>
+        <%= f.select :membership_id, 
+            options_from_collection_for_select(@memberships, :id, ->(m) { "#{m.name} - ₹#{m.price} (#{m.duration_value} #{m.duration_unit})" }, @active_subscription&.membership_id),
+            { include_blank: 'Choose a plan' },
+            { class: "form-input", required: true } 
+        %>
+      </div>
+
+      <div class="mb-8">
+        <%= f.label :start_date, "Start Date", class: "form-label" %>
+        <%= f.date_field :start_date, value: @default_start_date, class: "form-input", required: true %>
+        <p class="text-muted mt-2" style="font-size: 0.875rem;">
+          Defaults to the day after current expiry to ensure continuity.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+        <%= link_to "Cancel", member_path(@member), class: "btn btn-glass" %>
+        <%= f.submit "Process Renewal", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

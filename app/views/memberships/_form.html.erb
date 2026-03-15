@@ -1,0 +1,62 @@
+<div class="fade-in-up" style="max-width: 600px; margin: 0 auto;">
+  <%= link_to memberships_path, class: "btn btn-glass mb-4", style: "display: inline-flex;" do %>
+    <span>←</span>
+    <span>Back to Plans</span>
+  <% end %>
+
+  <div class="glass-card p-8">
+    <h2 style="font-size: 1.5rem; margin-bottom: var(--spacing-xl);"><%= @membership.new_record? ? 'Create New Plan' : 'Edit Plan' %></h2>
+
+    <%= form_with(model: @membership, local: true) do |form| %>
+      <% if @membership.errors.any? %>
+        <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem;">
+          <h3 style="color: var(--danger); font-weight: 600; margin-bottom: 0.5rem;"><%= pluralize(@membership.errors.count, "error") %> prohibited this plan from being saved:</h3>
+          <ul style="list-style: disc; padding-left: 1.5rem; color: var(--text-secondary);">
+            <% @membership.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group mb-4">
+        <%= form.label :name, style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+        <%= form.text_field :name, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);", placeholder: "e.g. Gold Monthly" %>
+      </div>
+
+      <div class="form-group mb-4">
+        <%= form.label :membership_type, style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+        <%= form.select :membership_type, [['Regular', 'regular'], ['Personal Training', 'personal_training'], ['Class Pack', 'class_pack']], {}, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" %>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="form-group">
+          <%= form.label :price, style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+          <%= form.number_field :price, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);", placeholder: "0.00" %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="form-group">
+          <%= form.label :duration_value, "Duration", style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+          <%= form.number_field :duration_value, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);", placeholder: "e.g. 1" %>
+        </div>
+        
+        <div class="form-group">
+          <%= form.label :duration_unit, "Unit", style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+          <%= form.select :duration_unit, [['Month(s)', 'month'], ['Year(s)', 'year'], ['Day(s)', 'day'], ['Week(s)', 'week']], {}, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" %>
+        </div>
+      </div>
+
+      <div class="form-group mb-6">
+        <%= form.label :description, style: "display: block; margin-bottom: 0.5rem; font-weight: 500;" %>
+        <%= form.text_area :description, rows: 4, class: "form-control", style: "width: 100%; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);", placeholder: "List benefits like '24/7 Access', 'Free T-shirt'..." %>
+      </div>
+
+      <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end;">
+        <%= link_to 'Cancel', memberships_path, class: "btn btn-glass" %>
+        <%= form.submit @membership.new_record? ? "Create Plan" : "Update Plan", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

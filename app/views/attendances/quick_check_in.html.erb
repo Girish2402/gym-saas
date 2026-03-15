@@ -1,0 +1,16 @@
+<div class="fade-in-up" style="max-width: 600px; margin: 0 auto; padding-top: var(--spacing-xl);">
+  <%= link_to attendances_path, class: "btn btn-glass mb-6", style: "display: inline-flex;" do %>
+    <span>← Back to Dashboard</span>
+  <% end %>
+
+  <div class="glass-card p-8 text-center">
+    <h1 style="font-size: 2rem; margin-bottom: var(--spacing-lg);">Manual Check-in</h1>
+    
+    <%= form_with url: process_check_in_attendances_path, method: :post, data: { turbo_frame: "check_in_results" }, class: "mb-8", style: "display: flex; gap: var(--spacing-md);" do |f| %>
+      <%= f.text_field :query, placeholder: "Search member...", class: "form-control", style: "flex-grow: 1; padding: 1rem; font-size: 1.1rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);", autofocus: true %>
+      <%= f.submit "Search", class: "btn btn-primary" %>
+    <% end %>
+    
+    <%= turbo_frame_tag "check_in_results" %>
+  </div>
+</div>

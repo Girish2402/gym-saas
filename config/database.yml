@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV['DATABASE_HOST'] || 'localhost' %>
+  username: <%= ENV['DATABASE_USER'] || 'postgres' %>
+  password: <%= ENV['DATABASE_PASSWORD'] || 'password' %>
+
+development:
+  <<: *default
+  database: gym_saas_development
+
+test:
+  <<: *default
+  database: gym_saas_test
+
+production:
+  <<: *default
+  database: gym_saas_production
+  username: gym_saas
+  password: <%= ENV["GYM_SAAS_DATABASE_PASSWORD"] %>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Gym Management SaaS</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "design_system", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <% if user_signed_in? %>
+      <div class="sidebar">
+        <div class="sidebar-header mb-8 px-4">
+          <h1 style="background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.75rem;">FitManage</h1>
+          <p class="text-secondary text-xs font-semibold uppercase tracking-wider mt-1"><%= @current_organization&.name %></p>
+        </div>
+        
+        <nav>
+          <%= link_to dashboard_path, class: "sidebar-nav-item #{controller_name == 'dashboard' ? 'active' : ''}" do %>
+            <span>📊</span>
+            <span>Dashboard</span>
+          <% end %>
+          
+          <%= link_to members_path, class: "sidebar-nav-item #{controller_name == 'members' ? 'active' : ''}" do %>
+            <span>👥</span>
+            <span>Members</span>
+          <% end %>
+          
+          <%= link_to memberships_path, class: "sidebar-nav-item #{controller_name == 'memberships' ? 'active' : ''}" do %>
+            <span>💳</span>
+            <span>Memberships</span>
+          <% end %>
+          
+          <%= link_to class_sessions_path, class: "sidebar-nav-item #{controller_name == 'class_sessions' ? 'active' : ''}" do %>
+            <span>🧘</span>
+            <span>Classes</span>
+          <% end %>
+          
+          <%= link_to attendances_path, class: "sidebar-nav-item #{controller_name == 'attendances' ? 'active' : ''}" do %>
+            <span>✓</span>
+            <span>Attendance</span>
+          <% end %>
+          
+          <%= link_to billing_cycles_path, class: "sidebar-nav-item #{controller_name == 'cycles' ? 'active' : ''}" do %>
+            <span>💰</span>
+            <span>Billing</span>
+          <% end %>
+          
+          <%= link_to reports_overview_path, class: "sidebar-nav-item #{controller_name == 'overviews' ? 'active' : ''}" do %>
+            <span>📈</span>
+            <span>Reports</span>
+          <% end %>
+          
+          <%= link_to settings_organization_path, class: "sidebar-nav-item #{controller_name == 'settings' ? 'active' : ''}" do %>
+            <span>⚙️</span>
+            <span>Settings</span>
+          <% end %>
+
+          <% if current_user.super_admin? %>
+            <div class="text-muted text-xs font-bold uppercase tracking-widest mt-8 mb-2 px-4">Super Admin</div>
+            <%= link_to organizations_path, class: "sidebar-nav-item #{controller_name == 'organizations' ? 'active' : ''}" do %>
+              <span>🏢</span>
+              <span>Gyms Management</span>
+            <% end %>
+          <% end %>
+        </nav>
+        
+        <div style="margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+          <%= button_to destroy_user_session_path, method: :delete, class: "sidebar-nav-item w-full", style: "background: none; border: none; text-align: left; cursor: pointer; color: var(--danger); opacity: 0.8;" do %>
+            <span>🚪</span>
+            <span>Logout</span>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="main-content">
+        <% if notice %>
+          <div class="alert alert-success fade-in-up">
+            <span>✨</span>
+            <div><%= notice %></div>
+          </div>
+        <% end %>
+        
+        <% if alert %>
+          <div class="alert alert-danger fade-in-up">
+            <span>⚠️</span>
+            <div><%= alert %></div>
+          </div>
+        <% end %>
+        
+        <%= yield %>
+      </div>
+    <% else %>
+      <%= yield %>
+    <% end %>
+  </body>
+</html>

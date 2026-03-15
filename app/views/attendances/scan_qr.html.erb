@@ -1,0 +1,21 @@
+<div class="fade-in-up" style="max-width: 600px; margin: 0 auto; padding-top: var(--spacing-xl); text-align: center;">
+  <%= link_to attendances_path, class: "btn btn-glass mb-6", style: "display: inline-flex; align-self: flex-start;" do %>
+    <span>← Back</span>
+  <% end %>
+
+  <div class="glass-card p-8">
+    <h1 style="font-size: 2rem; margin-bottom: var(--spacing-md);">Scan QR Code</h1>
+    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xl);">Point the camera at member's QR code to check in.</p>
+    
+    <div style="width: 100%; aspect-ratio: 1; background: #000; border-radius: var(--radius-md); margin-bottom: var(--spacing-lg); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+      <div style="position: absolute; width: 80%; height: 80%; border: 2px dashed rgba(255,255,255,0.5); border-radius: var(--radius-md);"></div>
+      <span style="color: white; opacity: 0.5;">Camera Feed Placeholder</span>
+    </div>
+    
+    <p style="font-size: 0.875rem; color: var(--text-secondary);">
+      Camera access permission required.
+      <br>
+      <a href="#" class="text-accent hover:underline">Trouble scanning? Use manual check-in</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,206 @@
+<div class="fade-in-up">
+  <!-- Back Button -->
+  <%= link_to members_path, class: "btn btn-glass mb-4", style: "display: inline-flex;" do %>
+    <span>←</span>
+    <span>Back to Members</span>
+  <% end %>
+
+  <!-- Member Header -->
+  <div class="glass-card p-4 mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: start;">
+      <div style="display: flex; gap: var(--spacing-xl);">
+        <!-- Avatar -->
+        <div style="width: 100px; height: 100px; border-radius: var(--radius-lg); background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 2.5rem;">
+          <%= @member.first_name[0] %><%= @member.last_name[0] %>
+        </div>
+        
+        <!-- Info -->
+        <div>
+          <h1 style="font-size: 2rem; margin-bottom: 0.5rem;"><%= @member.full_name %></h1>
+          <div style="display: flex; gap: var(--spacing-lg); color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+            <span>📧 <%= @member.email || 'No email' %></span>
+            <span>📱 <%= @member.phone %></span>
+            <span>🎂 <%= @member.age ? "#{@member.age} years" : 'Age not set' %></span>
+          </div>
+          <div style="display: flex; gap: var(--spacing-md);">
+            <span class="badge badge-<%= @member.active? ? 'success' : 'danger' %>">
+              <%= @member.status %>
+            </span>
+            <span style="font-family: monospace; color: var(--accent-primary); font-weight: 600;">
+              <%= @member.member_id %>
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Actions -->
+      <div style="display: flex; gap: var(--spacing-md);">
+        <%= link_to edit_member_path(@member), class: "btn btn-glass" do %>
+          <span>✏️</span>
+          <span>Edit</span>
+        <% end %>
+        <%= link_to qr_code_member_path(@member), class: "btn btn-primary" do %>
+          <span>📱</span>
+          <span>QR Code</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card">
+      <div class="stat-label">Member Since</div>
+      <div style="font-size: 1.5rem; font-weight: 600; margin-top: 0.5rem;">
+        <%= @member.join_date.strftime('%B %Y') %>
+      </div>
+      <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+        <%= ((Date.current - @member.join_date).to_i / 30).round %> months
+      </div>
+    </div>
+    
+    <div class="stat-card success">
+      <div class="stat-label">Total Check-ins</div>
+      <div style="font-size: 1.5rem; font-weight: 600; margin-top: 0.5rem; color: var(--success);">
+        <%= @member.attendances.count %>
+      </div>
+      <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+        This month: <%= @member.attendances.where('check_in_time >= ?', Date.current.beginning_of_month).count %>
+      </div>
+    </div>
+    
+    <div class="stat-card warning">
+      <div class="stat-label">Active Plan</div>
+      <% if @active_subscription %>
+        <div style="font-size: 1.25rem; font-weight: 600; margin-top: 0.5rem;">
+          <%= @active_subscription.membership.name %>
+        </div>
+        <div style="color: var(--warning); font-size: 0.875rem; margin-top: 0.25rem;">
+          Expires: <%= @active_subscription.end_date.strftime('%b %d, %Y') %>
+        </div>
+        <%= link_to "Renew Plan", new_member_subscription_path(@member), class: "btn btn-glass mt-3", style: "width: 100%; font-size: 0.875rem; padding: 0.5rem;" %>
+      <% else %>
+        <div style="color: var(--text-muted); margin-top: 0.5rem;">No active plan</div>
+        <%= link_to "Add Plan", new_member_subscription_path(@member), class: "btn btn-primary mt-3", style: "width: 100%; font-size: 0.875rem; padding: 0.5rem;" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--spacing-lg); margin-top: var(--spacing-xl);">
+    <!-- Attendance History -->
+    <div class="glass-card p-4">
+      <h3 style="margin-bottom: var(--spacing-lg);">Recent Attendance</h3>
+      <div class="table-container" style="border: none; background: transparent;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @attendance_history.each do |attendance| %>
+              <tr>
+                <td style="color: var(--text-secondary);">
+                  <%= attendance.check_in_time.strftime('%b %d, %Y') %>
+                </td>
+                <td><%= attendance.check_in_time.strftime('%I:%M %p') %></td>
+                <td>
+                  <%= attendance.check_out_time ? attendance.check_out_time.strftime('%I:%M %p') : '—' %>
+                </td>
+                <td style="color: var(--text-secondary);">
+                  <%= attendance.duration_minutes ? "#{attendance.duration_minutes} min" : 'In gym' %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <!-- Personal Info -->
+      <div class="glass-card p-4 mb-4">
+        <h3 style="margin-bottom: var(--spacing-md);">Personal Info</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+          <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Gender</div>
+            <div style="font-weight: 500;"><%= @member.gender&.titleize || 'Not set' %></div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Address</div>
+            <div style="font-weight: 500;"><%= @member.address || 'Not set' %></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="glass-card p-4 mb-4">
+        <h3 style="margin-bottom: var(--spacing-md);">Emergency Contact</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+          <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Name</div>
+            <div style="font-weight: 500;"><%= @member.emergency_contact_name || 'Not set' %></div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Phone</div>
+            <div style="font-weight: 500;"><%= @member.emergency_contact_phone || 'Not set' %></div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Relationship</div>
+            <div style="font-weight: 500;"><%= @member.emergency_contact_relationship || 'Not set' %></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fitness Goals -->
+      <% if @member.fitness_goals.present? %>
+        <div class="glass-card p-4">
+          <h3 style="margin-bottom: var(--spacing-md);">Fitness Goals</h3>
+          <p style="color: var(--text-secondary);"><%= @member.fitness_goals %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Billing History Section -->
+  <div class="glass-card p-4 mt-4">
+    <h3 style="margin-bottom: var(--spacing-lg);">Billing History</h3>
+    <div class="table-container" style="border: none; background: transparent;">
+      <% if @member.subscriptions.any? %>
+        <table>
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @member.subscriptions.order(created_at: :desc).each do |sub| %>
+              <tr>
+                <td><%= sub.membership.name %></td>
+                <td>
+                  <span class="badge badge-<%= sub.status == 'active' ? 'success' : 'neutral' %>">
+                    <%= sub.status.titleize %>
+                  </span>
+                </td>
+                <td><%= sub.start_date.strftime('%b %d, %Y') %></td>
+                <td><%= sub.end_date.strftime('%b %d, %Y') %></td>
+                <td><%= number_to_currency(sub.amount_paid, unit: "₹") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="text-muted">No billing history available.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

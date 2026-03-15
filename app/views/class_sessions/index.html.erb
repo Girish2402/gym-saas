@@ -1,0 +1,76 @@
+<div class="fade-in-up">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <div>
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Class Schedule</h1>
+      <p style="color: var(--text-secondary);">Manage your weekly class timetable.</p>
+    </div>
+    
+    <div style="display: flex; gap: var(--spacing-md);">
+      <%= link_to class_sessions_path(start_date: @start_date - 1.week), class: "btn btn-glass" do %>
+        <span>← Prev Week</span>
+      <% end %>
+      
+      <span class="btn btn-glass" style="cursor: default; background: var(--bg-secondary);">
+        <%= @start_date.strftime("%b %d") %> - <%= @end_date.strftime("%b %d, %Y") %>
+      </span>
+      
+      <%= link_to class_sessions_path(start_date: @start_date + 1.week), class: "btn btn-glass" do %>
+        <span>Next Week →</span>
+      <% end %>
+    </div>
+    
+    <%= link_to new_class_session_path, class: "btn btn-primary" do %>
+      <span>+</span>
+      <span>Schedule Class</span>
+    <% end %>
+  </div>
+
+  <div class="glass-card" style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+      <thead>
+        <tr>
+          <th style="padding: var(--spacing-md); text-align: left; border-bottom: 1px solid var(--border-subtle); width: 100px;">Time</th>
+          <% (@start_date..@end_date).each do |date| %>
+            <th style="padding: var(--spacing-md); text-align: center; border-bottom: 1px solid var(--border-subtle); <%= date == Date.current ? 'background: rgba(99, 102, 241, 0.1); border-radius: 8px 8px 0 0;' : '' %>">
+              <div style="font-weight: 600; font-size: 1.1rem;"><%= date.strftime("%a") %></div>
+              <div style="font-size: 0.9rem; color: var(--text-secondary);"><%= date.strftime("%d") %></div>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% 
+           # Simple time slots generation for demo
+           hours = (6..21).to_a 
+        %>
+        <% hours.each do |hour| %>
+          <tr>
+            <td style="padding: var(--spacing-sm) var(--spacing-md); border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-secondary); font-size: 0.9rem;">
+              <%= Time.parse("#{hour}:00").strftime("%I:%M %p") %>
+            </td>
+            <% (@start_date..@end_date).each do |date| %>
+              <td style="padding: 4px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; height: 60px; <%= date == Date.current ? 'background: rgba(99, 102, 241, 0.05);' : '' %>">
+                <% 
+                   sessions = @class_sessions.select { |cs| cs.start_time.to_date == date && cs.start_time.hour == hour }
+                %>
+                <% sessions.each do |session| %>
+                  <%= link_to class_session_path(session), style: "text-decoration: none;" do %>
+                    <div style="background: var(--accent-primary); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.1s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                      <div style="font-weight: 600;"><%= session.name %></div>
+                      <div style="font-size: 0.75rem; opacity: 0.9;">
+                        <%= session.start_time.strftime("%I:%M") %> - <%= session.end_time.strftime("%I:%M") %>
+                      </div>
+                      <% if session.trainer %>
+                        <div style="font-size: 0.75rem; opacity: 0.8;">via <%= session.trainer.first_name %></div>
+                      <% end %>
+                    </div>
+                  <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

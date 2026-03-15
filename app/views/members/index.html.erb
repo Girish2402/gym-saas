@@ -1,0 +1,144 @@
+<div class="fade-in-up">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-primary" style="font-size: 2.75rem;">Members</h1>
+      <p class="text-secondary text-sm">Manage your gym members and subscriptions</p>
+    </div>
+    <div class="flex gap-4">
+      <%= link_to import_members_path, class: "btn btn-glass" do %>
+        <span>📥</span>
+        <span>Import</span>
+      <% end %>
+      <%= link_to new_member_path, class: "btn btn-primary" do %>
+        <span>+</span>
+        <span>Add Member</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="mb-8">
+    <%= form_tag members_path, method: :get, class: "flex gap-2" do %>
+      <div style="position: relative; flex-grow: 1;">
+        <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);">🔍</span>
+        <%= text_field_tag :q, params[:q], 
+            placeholder: "Search by name, email, or member ID...", 
+            class: "glass-card", 
+            style: "width: 100%; padding: 0.75rem 1rem 0.75rem 2.75rem; border-radius: var(--radius-md); background: var(--bg-glass); border: 1px solid var(--border-glass); color: var(--text-primary);" 
+        %>
+      </div>
+      <%= submit_tag "Search", class: "btn btn-glass" %>
+      <% if params[:q].present? %>
+        <%= link_to "Clear", members_path, class: "btn btn-glass", style: "color: var(--text-muted);" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <div class="stat-card" style="padding: 1.25rem;">
+      <div class="stat-value" style="font-size: 2rem;"><%= @members.total_count rescue @members.size %></div>
+      <div class="stat-label" style="font-size: 0.7rem;">Total Members</div>
+    </div>
+    <div class="stat-card success" style="padding: 1.25rem;">
+      <div class="stat-value" style="font-size: 2rem; background: var(--gradient-success); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <%= @members.select(&:active?).size %>
+      </div>
+      <div class="stat-label" style="font-size: 0.7rem;">Active</div>
+    </div>
+    <div class="stat-card warning" style="padding: 1.25rem;">
+      <div class="stat-value" style="font-size: 2rem; background: var(--gradient-warning); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <%= @members.select(&:inactive?).size %>
+      </div>
+      <div class="stat-label" style="font-size: 0.7rem;">Inactive</div>
+    </div>
+    <div class="stat-card" style="padding: 1.25rem;">
+      <div class="stat-value" style="font-size: 2rem;"><%= @members.select(&:frozen?).size %></div>
+      <div class="stat-label" style="font-size: 0.7rem;">Frozen</div>
+    </div>
+  </div>
+
+  <div class="glass-card p-4 mt-8">
+    <div class="table-container">
+      <% if @members.any? %>
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Member ID</th>
+            <th>Contact</th>
+            <th>Join Date</th>
+            <th>Membership</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @members.each do |member| %>
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                  <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">
+                    <%= member.first_name[0] %><%= member.last_name[0] %>
+                  </div>
+                  <div>
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">
+                      <%= link_to member.full_name, member, style: "color: var(--text-primary); text-decoration: none;" %>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                      <%= member.email || 'No email' %>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span style="font-family: monospace; color: var(--accent-primary); font-weight: 600;">
+                  <%= member.member_id %>
+                </span>
+              </td>
+              <td style="color: var(--text-secondary);">
+                <%= member.phone %>
+              </td>
+              <td style="color: var(--text-secondary);">
+                <%= member.join_date.strftime('%b %d, %Y') %>
+              </td>
+              <td>
+                <% if member.active_subscription %>
+                  <div style="font-weight: 500;"><%= member.active_subscription.membership.name %></div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                    Expires <%= member.active_subscription.end_date.strftime('%b %d') %>
+                  </div>
+                <% else %>
+                  <span style="color: var(--text-muted);">No active plan</span>
+                <% end %>
+              </td>
+              <td>
+                <span class="badge badge-<%= member.active? ? 'success' : (member.frozen? ? 'warning' : 'danger') %>">
+                  <%= member.status %>
+                </span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <%= link_to member, class: "btn btn-glass", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" do %>
+                    View
+                  <% end %>
+                  <%= link_to qr_code_member_path(member), class: "btn btn-glass", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" do %>
+                    QR
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% else %>
+        <div class="empty-state">
+          <div class="empty-state-icon">👥</div>
+          <h3 class="text-primary font-bold">No members found</h3>
+          <p class="text-secondary mb-6">Get started by adding your first gym member.</p>
+          <%= link_to "Add Member", new_member_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

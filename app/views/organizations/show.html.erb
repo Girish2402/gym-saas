@@ -1,0 +1,123 @@
+<div class="fade-in-up">
+  <div class="mb-8">
+    <%= link_to "← Back to Gyms", organizations_path, class: "text-secondary", style: "text-decoration: none; font-size: 0.875rem;" %>
+    <div class="flex justify-between items-center mt-4">
+      <div>
+        <h1 class="display-sm"><%= @organization.name %></h1>
+        <p class="text-secondary">Gym Profile & Billing History</p>
+      </div>
+      <div>
+        <span class="badge <%= @organization.active? ? 'badge-success' : 'badge-danger' %>" style="font-size: 1rem; padding: 0.5rem 1rem;">
+          <%= @organization.active? ? 'Active Gym' : 'Inactive Gym' %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value"><%= @organization.members.count %></div>
+      <div class="stat-label">Total Members</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-value"><%= @organization.new_members_this_month.count %></div>
+      <div class="stat-label">New This Month</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-value">Rs. <%= number_with_precision(@organization.billing_cycles.paid.sum(:total_amount), precision: 2) %></div>
+      <div class="stat-label">Total Paid Fees</div>
+    </div>
+  </div>
+
+  <div class="glass-card p-6 mb-8">
+    <h3 class="mb-4">Billing History</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>New Members</th>
+            <th>Amount (Excl. Tax)</th>
+            <th>Total (Incl. Tax)</th>
+            <th>Status</th>
+            <th>Invoiced On</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @billing_cycles.any? %>
+            <% @billing_cycles.each do |cycle| %>
+              <tr>
+                <td style="font-weight: 600;"><%= cycle.period_label %></td>
+                <td><%= cycle.new_member_count %></td>
+                <td>Rs. <%= number_with_precision(cycle.total_amount, precision: 2) %></td>
+                <td style="font-weight: 600;">Rs. <%= number_with_precision(cycle.total_amount_with_tax, precision: 2) %></td>
+                <td>
+                  <span class="badge <%= 
+                    case cycle.status
+                    when 'paid' then 'badge-success'
+                    when 'pending' then 'badge-warning'
+                    else 'badge-danger'
+                    end
+                  %>">
+                    <%= cycle.status.titleize %>
+                  </span>
+                </td>
+                <td class="text-secondary">
+                  <%= cycle.invoiced_at&.strftime("%b %d, %Y") || "Not yet" %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" class="text-center p-8 text-secondary">
+                No billing history found for this gym.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="glass-card p-6">
+      <h3 class="mb-4">Contact Information</h3>
+      <div style="display: grid; gap: 1rem;">
+        <div>
+          <div class="text-secondary" style="font-size: 0.75rem; text-transform: uppercase;">Owner</div>
+          <div style="font-weight: 500;"><%= @organization.owner&.full_name || "N/A" %></div>
+        </div>
+        <div>
+          <div class="text-secondary" style="font-size: 0.75rem; text-transform: uppercase;">Email</div>
+          <div style="font-weight: 500;"><%= @organization.email %></div>
+        </div>
+        <div>
+          <div class="text-secondary" style="font-size: 0.75rem; text-transform: uppercase;">Phone</div>
+          <div style="font-weight: 500;"><%= @organization.phone %></div>
+        </div>
+        <div>
+          <div class="text-secondary" style="font-size: 0.75rem; text-transform: uppercase;">Address</div>
+          <div style="font-weight: 500;"><%= @organization.address %></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card p-6">
+      <h3 class="mb-4">Quick Stats</h3>
+      <div style="display: grid; gap: 1.5rem;">
+        <div class="flex justify-between items-center">
+          <span class="text-secondary">Active Memberships</span>
+          <span class="font-bold text-success"><%= @organization.subscriptions.active.count %></span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-secondary">Upcoming Classes</span>
+          <span class="font-bold"><%= @organization.class_sessions.where('start_time > ?', Time.current).count %></span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-secondary">Avg Daily Checkins</span>
+          <span class="font-bold"><%= (@organization.attendances.count / 30.0).round(1) %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

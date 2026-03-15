@@ -1,0 +1,31 @@
+<div class="fade-in-up" style="max-width: 600px; margin: 0 auto;">
+  <%= link_to memberships_path, class: "btn btn-glass mb-4", style: "display: inline-flex;" do %>
+    <span>← Back to Plans</span>
+  <% end %>
+
+  <div class="glass-card p-8">
+    <div style="margin-bottom: var(--spacing-md);">
+      <span class="badge badge-primary"><%= @membership.membership_type.titleize %></span>
+    </div>
+    
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;"><%= @membership.name %></h1>
+    
+    <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: var(--spacing-lg);">
+      <%= number_to_currency(@membership.price, unit: "₹") %>
+      <span style="font-size: 1rem; color: var(--text-secondary); font-weight: 400;">/ <%= @membership.duration_value %> <%= @membership.duration_unit %></span>
+    </div>
+    
+    <% if @membership.description.present? %>
+      <div style="background: var(--bg-secondary); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg);">
+        <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-secondary);">Plan Details</h3>
+        <p><%= @membership.description %></p>
+      </div>
+    <% end %>
+
+    <div style="display: flex; gap: var(--spacing-md);">
+      <%= link_to edit_membership_path(@membership), class: "btn btn-primary", style: "flex: 1; text-align: center;" do %>
+        Edit Plan
+      <% end %>
+    </div>
+  </div>
+</div>

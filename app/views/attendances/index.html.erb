@@ -1,0 +1,103 @@
+<div class="fade-in-up">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <div>
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Attendance</h1>
+      <p style="color: var(--text-secondary);">Track member visits and facility usage.</p>
+    </div>
+    
+    <div style="display: flex; gap: var(--spacing-md);">
+      <%= link_to scan_qr_attendances_path, class: "btn btn-glass" do %>
+        <span>📸 Scan QR</span>
+      <% end %>
+      
+      <%= link_to quick_check_in_attendances_path, class: "btn btn-primary" do %>
+        <span>Manual Check-in</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Today's Visits</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-top: 5px;">
+        <%= @today_count %>
+      </div>
+    </div>
+    
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">This Week</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-top: 5px;">
+        <%= @this_week_count %>
+      </div>
+    </div>
+    
+    <div class="glass-card p-6">
+      <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Peak Time</div>
+      <div style="font-size: 1.5rem; font-weight: 600; color: var(--text-primary); margin-top: 15px;">
+        6:00 PM - 8:00 PM
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Check-in Box -->
+  <div class="glass-card p-6 mb-8">
+    <h3 style="font-size: 1.25rem; margin-bottom: var(--spacing-md);">Quick Check-in</h3>
+    <%= form_with url: process_check_in_attendances_path, method: :post, data: { turbo_frame: "check_in_results" }, style: "display: flex; gap: var(--spacing-md);" do |f| %>
+      <%= f.text_field :query, placeholder: "Search member by name, phone or email...", class: "form-control", style: "flex-grow: 1; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" %>
+      <%= f.submit "Search", class: "btn btn-primary" %>
+    <% end %>
+    
+    <%= turbo_frame_tag "check_in_results" do %>
+      <!-- Results will load here -->
+    <% end %>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="glass-card overflow-hidden">
+    <div class="p-6 border-b border-white/10">
+      <h3 style="font-size: 1.25rem;">Recent check-ins</h3>
+    </div>
+    
+    <% if @recent_attendances.any? %>
+      <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+        <thead>
+          <tr style="background: rgba(255,255,255,0.02);">
+            <th style="text-align: left; padding: var(--spacing-md); color: var(--text-secondary); font-weight: 500;">Member</th>
+            <th style="text-align: left; padding: var(--spacing-md); color: var(--text-secondary); font-weight: 500;">Time</th>
+            <th style="text-align: left; padding: var(--spacing-md); color: var(--text-secondary); font-weight: 500;">Method</th>
+            <th style="text-align: left; padding: var(--spacing-md); color: var(--text-secondary); font-weight: 500;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_attendances.each do |attendance| %>
+            <tr style="transition: background 0.2s;">
+              <td style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-subtle);">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                    <%= attendance.member.first_name[0] %>
+                  </div>
+                  <%= link_to attendance.member.full_name, member_path(attendance.member), style: "color: var(--text-primary); font-weight: 500;" %>
+                </div>
+              </td>
+              <td style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary);">
+                <%= attendance.check_in_time.strftime("%I:%M %p") %>
+                <span style="font-size: 0.8em; opacity: 0.7;"><%= attendance.check_in_time.strftime("%b %d") %></span>
+              </td>
+              <td style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-subtle);">
+                <span class="badge badge-neutral"><%= attendance.check_in_method.titleize %></span>
+              </td>
+              <td style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-subtle);">
+                <span class="badge badge-success">Checked In</span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div style="padding: var(--spacing-xl); text-align: center; color: var(--text-secondary);">
+        No check-ins recorded yet.
+      </div>
+    <% end %>
+  </div>
+</div>

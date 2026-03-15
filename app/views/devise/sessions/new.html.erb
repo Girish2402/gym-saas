@@ -1,0 +1,37 @@
+<div class="auth-card">
+  <div class="logo-text">FitManage</div>
+  <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Welcome back! Please sign in.</p>
+
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <div class="form-field">
+      <%= f.label :email, class: "form-label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input", placeholder: "admin@flexflow.com" %>
+    </div>
+
+    <div class="form-field">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <%= f.label :password, class: "form-label" %>
+        <!-- Placeholder for Forgot Password link if needed -->
+      </div>
+      <%= f.password_field :password, autocomplete: "current-password", class: "form-input", placeholder: "••••••••" %>
+    </div>
+
+    <% if devise_mapping.rememberable? %>
+      <div class="form-field" style="display: flex; align-items: center; gap: 0.5rem;">
+        <%= f.check_box :remember_me, style: "accent-color: var(--accent-primary); width: 16px; height: 16px;" %>
+        <%= f.label :remember_me, style: "margin: 0; font-size: 0.875rem; color: var(--text-secondary); cursor: pointer;" %>
+      </div>
+    <% end %>
+
+    <div class="actions">
+      <%= f.submit "Sign In", class: "btn-submit" %>
+    </div>
+  <% end %>
+  
+  <div style="margin-top: 2rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem;">
+    <p style="color: var(--text-secondary); font-size: 0.875rem;">
+      Don't have an account? 
+      <a href="/users/sign_up" style="color: var(--accent-primary); text-decoration: none; font-weight: 600;">Sign up</a>
+    </p>
+  </div>
+</div>

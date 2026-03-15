@@ -1,0 +1,20 @@
+<%= turbo_frame_tag "check_in_results" do %>
+  <% if @members %>
+    <div style="margin-top: var(--spacing-md); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden;">
+      <% if @members.any? %>
+        <% @members.each do |member| %>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02);">
+            <div>
+              <div style="font-weight: 600;"><%= member.full_name %></div>
+              <div style="font-size: 0.875rem; color: var(--text-secondary);"><%= member.phone_number %> • <%= member.active_subscription&.membership&.name || 'No Active Plan' %></div>
+            </div>
+            
+            <%= button_to "Check In", attendances_path(member_id: member.id), method: :post, class: "btn btn-sm btn-success" %>
+          </div>
+        <% end %>
+      <% else %>
+        <div style="padding: 16px; text-align: center; color: var(--text-secondary);">No members found matching "<%= params[:query] %>"</div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,63 @@
+<div class="fade-in-up">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-primary" style="font-size: 2.75rem;">Membership Plans</h1>
+      <p class="text-secondary text-sm">Manage your gym's subscription tiers and pricing.</p>
+    </div>
+    
+    <%= link_to new_membership_path, class: "btn btn-primary" do %>
+      <span>+</span>
+      <span>New Plan</span>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% if @memberships.any? %>
+      <% @memberships.each do |membership| %>
+        <div class="glass-card p-8 flex flex-col">
+          <div class="mb-4">
+            <span class="badge badge-neutral"><%= membership.membership_type.titleize %></span>
+          </div>
+          
+          <h3 class="mb-2 text-primary" style="font-size: 1.75rem;"><%= membership.name %></h3>
+          
+          <div class="flex items-baseline gap-2 mb-6">
+            <span class="text-primary font-bold" style="font-size: 2.25rem;">
+              <%= number_to_currency(membership.price, unit: "₹") %>
+            </span>
+            <span class="text-secondary text-sm">/ <%= membership.duration_value %> <%= membership.duration_unit %></span>
+          </div>
+          
+          <div class="text-secondary text-sm mb-8 flex-grow">
+            <%= membership.description.presence || "No description provided." %>
+          </div>
+          
+          <div class="flex gap-2 mt-auto">
+            <%= link_to edit_membership_path(membership), class: "btn btn-glass w-full" do %>
+              Edit
+            <% end %>
+            
+            <%= button_to membership_path(membership), method: :delete, class: "btn btn-glass", style: "border-color: rgba(239, 68, 68, 0.3); color: var(--danger);", form: { style: "display: inline-block;" }, onclick: "return confirm('Are you sure?')" do %>
+              🗑️
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="glass-card p-8 flex flex-col items-center justify-center text-center opacity-70" style="min-height: 300px; grid-column: 1 / -1;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">💳</div>
+        <h3 class="text-primary font-bold">No active plans</h3>
+        <p class="text-secondary text-sm mb-6">Create your first membership plan to start enrolling members.</p>
+        <%= link_to "Create First Plan", new_membership_path, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+    
+    <% if @memberships.any? %>
+      <!-- Add New Card placeholder -->
+      <%= link_to new_membership_path, class: "glass-card p-8 flex flex-col items-center justify-center text-center", style: "border: 2px dashed var(--border-glass); background: transparent; opacity: 0.6;" do %>
+        <div style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.5rem;">+</div>
+        <div class="text-muted font-semibold">Add New Plan</div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

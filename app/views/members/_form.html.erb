@@ -1,0 +1,132 @@
+<div class="fade-in-up">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-primary" style="font-size: 2.75rem;">
+        <%= @member.persisted? ? 'Edit Member' : 'New Member' %>
+      </h1>
+      <p class="text-secondary text-sm">Fill in the member's profile and plan details below.</p>
+    </div>
+    <%= link_to "← Back to Members", members_path, class: "btn btn-glass text-sm" %>
+  </div>
+
+  <div class="glass-card p-8">
+    <%= form_with(model: @member, local: true) do |form| %>
+      <% if @member.errors.any? %>
+        <div class="alert alert-danger mb-8">
+          <div class="font-bold mb-2"><%= pluralize(@member.errors.count, "error") %> prohibited this member from being saved:</div>
+          <ul class="text-sm">
+            <% @member.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <!-- Section: Personal Details -->
+      <div class="mb-10">
+        <h3 class="form-section-title">Personal Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <%= form.label :first_name, class: "form-label" %>
+            <%= form.text_field :first_name, required: true, placeholder: "e.g. John" %>
+          </div>
+          
+          <div>
+            <%= form.label :last_name, class: "form-label" %>
+            <%= form.text_field :last_name, required: true, placeholder: "e.g. Doe" %>
+          </div>
+          
+          <div>
+            <%= form.label :email, class: "form-label" %>
+            <%= form.email_field :email, placeholder: "john.doe@example.com" %>
+          </div>
+          
+          <div>
+            <%= form.label :phone, class: "form-label" %>
+            <%= form.telephone_field :phone, required: true, placeholder: "Enter phone number" %>
+          </div>
+
+          <div>
+            <%= form.label :date_of_birth, class: "form-label" %>
+            <%= form.date_field :date_of_birth %>
+          </div>
+
+          <div>
+            <%= form.label :gender, class: "form-label" %>
+            <%= form.select :gender, [['Male', 0], ['Female', 1], ['Other', 2]], { include_blank: 'Select gender' } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Membership & Logistics -->
+      <div class="mb-10">
+        <h3 class="form-section-title">Membership & Logistics</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <%= form.label :membership_id, "Assign Membership Plan", class: "form-label" %>
+            <%= form.select :membership_id, 
+                options_from_collection_for_select(@memberships, :id, ->(m) { "#{m.name} - ₹#{m.price} (#{m.duration_value} #{m.duration_unit})" }, @member.membership_id),
+                { include_blank: 'Select a plan...' },
+                { required: !@member.persisted?, class: "form-select" } 
+            %>
+            <p class="text-muted text-xs mt-2">
+              <span class="text-warning font-semibold">Note:</span> This will generate a new subscription and platform fee.
+            </p>
+          </div>
+
+          <div>
+            <%= form.label :join_date, class: "form-label" %>
+            <%= form.date_field :join_date, value: @member.join_date || Date.current %>
+          </div>
+        </div>
+        
+        <div class="mt-6">
+          <%= form.label :address, class: "form-label" %>
+          <%= form.text_area :address, rows: 2, placeholder: "Full residential address" %>
+        </div>
+      </div>
+
+      <!-- Section: Emergency Contact -->
+      <div class="mb-10">
+        <h3 class="form-section-title">Emergency Contact</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <%= form.label :emergency_contact_name, "Contact Name", class: "form-label" %>
+            <%= form.text_field :emergency_contact_name, placeholder: "Name of contact" %>
+          </div>
+          
+          <div>
+            <%= form.label :emergency_contact_phone, "Contact Phone", class: "form-label" %>
+            <%= form.telephone_field :emergency_contact_phone, placeholder: "Phone number" %>
+          </div>
+          
+          <div>
+            <%= form.label :emergency_contact_relationship, "Relationship", class: "form-label" %>
+            <%= form.text_field :emergency_contact_relationship, placeholder: "e.g. Spouse / Parent" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Fitness & Health -->
+      <div class="mb-12">
+        <h3 class="form-section-title">Fitness & Health</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <%= form.label :fitness_goals, class: "form-label" %>
+            <%= form.text_area :fitness_goals, rows: 3, placeholder: "e.g. Weight loss, Strength training" %>
+          </div>
+          <div>
+            <%= form.label :medical_notes, class: "form-label" %>
+            <%= form.text_area :medical_notes, rows: 3, placeholder: "Any allergies or health conditions" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-end gap-4 pt-8 border-top border-subtle">
+        <%= link_to "Cancel", members_path, class: "btn btn-glass" %>
+        <%= form.submit "Create Member Account", class: "btn btn-primary px-8" %>
+      </div>
+    <% end %>
+  </div>
+</div>

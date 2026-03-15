@@ -1,0 +1,135 @@
+<div class="fade-in-up">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Billing Cycles</h1>
+      <p class="text-secondary">Track your monthly billing for new members (₹50 per new member)</p>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="stat-card success">
+      <div class="stat-value" style="background: var(--gradient-success); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <%= @billing_cycles.where(status: :paid).count %>
+      </div>
+      <div class="stat-label">Paid Cycles</div>
+    </div>
+    
+    <div class="stat-card warning">
+      <div class="stat-value" style="background: var(--gradient-warning); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <%= @billing_cycles.where(status: [:pending, :invoiced]).count %>
+      </div>
+      <div class="stat-label">Pending Payment</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-value">
+        ₹<%= number_with_delimiter(@billing_cycles.where(status: :paid).sum(:total_amount)) %>
+      </div>
+      <div class="stat-label">Total Revenue</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-value">
+        <%= @billing_cycles.sum(:new_member_count) %>
+      </div>
+      <div class="stat-label">Total New Members Billed</div>
+    </div>
+  </div>
+
+  <!-- Billing Cycles Table -->
+  <div class="glass-card p-4 mt-4">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>New Members</th>
+            <th>Rate</th>
+            <th>Total Amount</th>
+            <th>Invoice #</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @billing_cycles.each do |cycle| %>
+            <tr>
+              <td>
+                <div style="font-weight: 600;"><%= cycle.period_label %></div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                  <%= cycle.start_date.strftime('%b %d') %> - <%= cycle.end_date.strftime('%b %d, %Y') %>
+                </div>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: var(--accent-primary);">
+                  <%= cycle.new_member_count %>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                  new members
+                </div>
+              </td>
+              <td style="color: var(--text-secondary);">
+                ₹<%= cycle.charge_per_member %> each
+              </td>
+              <td>
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--success);">
+                  ₹<%= number_with_delimiter(cycle.total_amount) %>
+                </div>
+              </td>
+              <td>
+                <% if cycle.invoice_number %>
+                  <span style="font-family: monospace; color: var(--text-secondary);">
+                    <%= cycle.invoice_number %>
+                  </span>
+                <% else %>
+                  <span style="color: var(--text-muted);">—</span>
+                <% end %>
+              </td>
+              <td>
+                <span class="badge badge-<%= 
+                  case cycle.status
+                  when 'paid' then 'success'
+                  when 'invoiced' then 'warning'
+                  when 'failed' then 'danger'
+                  else 'warning'
+                  end
+                %>">
+                  <%= cycle.status %>
+                </span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <%= link_to billing_cycle_path(cycle), class: "btn btn-glass", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" do %>
+                    View
+                  <% end %>
+                  <% if cycle.pending? && cycle.total_amount > 0 %>
+                    <%= link_to generate_invoice_billing_cycle_path(cycle), method: :post, class: "btn btn-primary", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" do %>
+                      Generate Invoice
+                    <% end %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Info Box -->
+  <div class="glass-card p-4 mt-4" style="background: rgba(102, 126, 234, 0.1); border-color: var(--accent-primary);">
+    <div style="display: flex; gap: var(--spacing-md); align-items: start;">
+      <div style="font-size: 2rem;">ℹ️</div>
+      <div>
+        <h3 style="margin-bottom: 0.5rem; color: var(--accent-primary);">How Billing Works</h3>
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+          At the end of each month, we automatically calculate your billing based on <strong>new members only</strong>. 
+          You pay <strong>₹50 per new member</strong> who joined that month. Existing members are never charged again.
+          For example, if 10 new members join in January, you pay ₹500. If 0 new members join in February, you pay ₹0.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Gym Management SaaS</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "design_system", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+        height: 100vh;
+        overflow: hidden;
+      }
+      
+      .auth-container {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+      }
+      
+      .auth-left {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 4rem;
+        position: relative;
+        z-index: 10;
+      }
+      
+      .auth-right {
+        flex: 1.5;
+        background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80') no-repeat center center;
+        background-size: cover;
+        position: relative;
+        display: none;
+      }
+      
+      .auth-right::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(15, 15, 30, 0.8), rgba(99, 102, 241, 0.4));
+      }
+      
+      @media (min-width: 1024px) {
+        .auth-right {
+          display: block;
+        }
+      }
+      
+      .auth-card {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        animation: fade-in-up 0.6s ease-out;
+      }
+      
+      .logo-text {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        font-size: 2.5rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+        text-align: center;
+      }
+      
+      .form-field {
+        margin-bottom: 1.5rem;
+      }
+      
+      .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+      }
+      
+      .form-input {
+        width: 100%;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        transition: all 0.2s;
+        box-sizing: border-box; /* Important fix */
+      }
+      
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        background: rgba(0, 0, 0, 0.4);
+      }
+      
+      .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.2s;
+        margin-top: 1rem;
+      }
+      
+      .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+      }
+      
+      @keyframes fade-in-up {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="auth-container">
+      <div class="auth-left">
+        <!-- Flash Messages -->
+        <% if notice %>
+          <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 12px 24px; border-radius: 50px; font-size: 0.875rem; border: 1px solid rgba(16, 185, 129, 0.3); z-index: 100;">
+            <%= notice %>
+          </div>
+        <% end %>
+        <% if alert %>
+          <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 12px 24px; border-radius: 50px; font-size: 0.875rem; border: 1px solid rgba(239, 68, 68, 0.3); z-index: 100;">
+            <%= alert %>
+          </div>
+        <% end %>
+
+        <%= yield %>
+        
+        <div style="margin-top: 2rem; color: var(--text-secondary); font-size: 0.875rem;">
+          &copy; <%= Date.current.year %> FitManage. All rights reserved.
+        </div>
+      </div>
+      
+      <div class="auth-right">
+        <div style="position: absolute; bottom: 4rem; left: 4rem; color: white; max-width: 500px;">
+          <h2 style="font-size: 3rem; font-weight: 700; margin-bottom: 1rem; line-height: 1.1;">Empowering Fitness Business</h2>
+          <p style="font-size: 1.125rem; opacity: 0.8;">Manage members, track growth, and scale your gym with our all-in-one platform.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

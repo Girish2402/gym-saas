@@ -1,0 +1,78 @@
+<div class="fade-in-up">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="display-sm">Gym Management</h1>
+      <p class="text-secondary">Overview of all active gyms in the system</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value"><%= @total_gyms %></div>
+      <div class="stat-label">Total Gyms</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-value"><%= @total_members %></div>
+      <div class="stat-label">Total Members</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-value">Rs. <%= number_with_precision(@total_revenue, precision: 2) %></div>
+      <div class="stat-label">Total Platform Revenue</div>
+    </div>
+  </div>
+
+  <div class="table-container fade-in-up" style="animation-delay: 0.1s;">
+    <table>
+      <thead>
+        <tr>
+          <th>Gym Name</th>
+          <th>Owner</th>
+          <th>Members</th>
+          <th>Joined</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @organizations.each do |org| %>
+          <tr>
+            <td>
+              <div class="flex items-center gap-4">
+                <div style="width: 40px; height: 40px; background: var(--bg-tertiary); border-radius: var(--radius-sm); border: 1px solid var(--border-glass); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                  🏢
+                </div>
+                <div>
+                  <div style="font-weight: 600; color: var(--text-primary);"><%= org.name %></div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);"><%= org.email %></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <% if org.owner %>
+                <div style="font-weight: 500;"><%= org.owner.full_name %></div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);"><%= org.owner.email %></div>
+              <% else %>
+                <span class="text-secondary">No Owner</span>
+              <% end %>
+            </td>
+            <td>
+              <div style="font-weight: 600;"><%= org.members.count %></div>
+              <div style="font-size: 0.75rem; color: var(--text-secondary);"><%= org.members.where(status: :active).count %> active</div>
+            </td>
+            <td><%= org.created_at.strftime("%b %d, %Y") %></td>
+            <td>
+              <% if org.active? %>
+                <span class="badge badge-success">Active</span>
+              <% else %>
+                <span class="badge badge-danger">Inactive</span>
+              <% end %>
+            </td>
+            <td>
+              <%= link_to "View Details", organization_path(org), class: "btn btn-glass", style: "padding: 0.5rem 1rem; font-size: 0.875rem;" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
