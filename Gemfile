@@ -54,7 +54,7 @@ gem "prawn", "~> 2.4"
 gem "prawn-table", "~> 0.2"
 
 # Excel export
-gem "caxlsx", "~> 3.4"
+gem "caxlsx", "~> 4.4"
 gem "caxlsx_rails", "~> 0.6"
 
 # QR code generation
