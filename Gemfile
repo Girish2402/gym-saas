@@ -58,7 +58,7 @@ gem "caxlsx", "~> 3.4"
 gem "caxlsx_rails", "~> 0.6"
 
 # QR code generation
-gem "rqrcode", "~> 2.0"
+gem "rqrcode", "~> 3.2"
 
 # Payment processing (Razorpay)
 gem "razorpay", "~> 3.0"
