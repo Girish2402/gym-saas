@@ -68,7 +68,7 @@ gem "dotenv-rails", "~> 2.8", groups: [:development, :test]
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
-  gem "rspec-rails", "~> 6.0"
+  gem "rspec-rails", "~> 7.1"
   gem "factory_bot_rails", "~> 6.2"
   gem "faker", "~> 3.2"
 end
