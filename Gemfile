@@ -35,7 +35,7 @@ gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
 
 # Use Active Model has_secure_password
-gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.22"
 
 # Reduces boot times through caching
 gem "bootsnap", require: false
